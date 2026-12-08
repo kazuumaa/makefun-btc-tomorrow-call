@@ -4,7 +4,7 @@
 // $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt).
 // The gate requires UTF-8 text of 1 to 400 characters, a single line.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const CALL =
@@ -19,7 +19,14 @@ function main(): void {
   }
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "entry.txt"), CALL, "utf8");
+  const outPath = join(outDir, "entry.txt");
+  writeFileSync(outPath, CALL, "utf8");
+  // Self-verify: read the file back and confirm it holds exactly the
+  // intended call, with no trailing newline added by the write.
+  const written = readFileSync(outPath, "utf8");
+  if (written !== CALL) {
+    throw new Error("entry.txt does not match the intended call");
+  }
 }
 
 main();
